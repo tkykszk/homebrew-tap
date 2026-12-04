@@ -1,6 +1,6 @@
 cask "getfinderpath" do
-  version "0.1.0"
-  sha256 "13664906a50ce17826a390f7a72abca1f5b66d90b51f0802847a48df8f663513"
+  version "0.2.0"
+  sha256 "bdd6a118abb1ddab2594cb43da8a64083abe44055004b7f8802f29d18021741b"
 
   url "https://github.com/tkykszk/getfinderpath/releases/download/v#{version}/getfinderpath-#{version}.zip"
   name "getfinderpath"
@@ -11,7 +11,7 @@ cask "getfinderpath" do
   service "CopyPathTilde.workflow"
 
   postflight do
-    { "CopyPath.workflow" => "パスをコピー", "CopyPathTilde.workflow" => "パスをコピー（~ 形式）" }.each do |wf, title|
+    { "CopyPath.workflow" => "Copy Path", "CopyPathTilde.workflow" => "Copy Path (~)" }.each do |wf, title|
       system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{Dir.home}/Library/Services/#{wf}"],
                                        must_succeed: false
       system_command "/usr/bin/defaults",
