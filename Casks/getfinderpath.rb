@@ -7,22 +7,26 @@ cask "getfinderpath" do
   desc "Finder context menu items to copy file paths (full or ~/)"
   homepage "https://github.com/tkykszk/getfinderpath"
 
+  depends_on :macos
+
   service "CopyPath.workflow"
   service "CopyPathTilde.workflow"
 
-  postflight do
-    { "CopyPath.workflow" => "Copy Path", "CopyPathTilde.workflow" => "Copy Path (~)" }.each do |wf, title|
-      system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{Dir.home}/Library/Services/#{wf}"],
-                                       must_succeed: false
-      system_command "/usr/bin/defaults",
-                     args: ["write", "pbs", "NSServicesStatus", "-dict-add",
-                            "\"(null) - #{title} - runWorkflowAsService\"",
-                            "{ presentation_modes = { ContextMenu = 1; FinderPreview = 1; ServicesMenu = 1; TouchBar = 1; }; }"]
-    end
-    system_command "/System/Library/CoreServices/pbs", args: ["-update"], must_succeed: false
+  postflight_steps do
+    run "/bin/zsh", args: ["-c", <<~'SH']
+      for wf in CopyPath CopyPathTilde; do
+        /usr/bin/xattr -dr com.apple.quarantine "$HOME/Library/Services/$wf.workflow" 2>/dev/null
+      done
+      for title in "Copy Path" "Copy Path (~)"; do
+        /usr/bin/defaults write pbs NSServicesStatus -dict-add "\"(null) - $title - runWorkflowAsService\"" \
+          '{ presentation_modes = { ContextMenu = 1; FinderPreview = 1; ServicesMenu = 1; TouchBar = 1; }; }'
+      done
+      /System/Library/CoreServices/pbs -update
+      true
+    SH
   end
 
-  uninstall_postflight do
-    system_command "/System/Library/CoreServices/pbs", args: ["-update"], must_succeed: false
+  uninstall_postflight_steps do
+    run "/System/Library/CoreServices/pbs", args: ["-update"], must_succeed: false
   end
 end
