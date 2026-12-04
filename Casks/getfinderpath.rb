@@ -13,17 +13,17 @@ cask "getfinderpath" do
   service "CopyPathTilde.workflow"
 
   postflight_steps do
-    run "/bin/zsh", args: ["-c", <<~'SH']
-      for wf in CopyPath CopyPathTilde; do
-        /usr/bin/xattr -dr com.apple.quarantine "$HOME/Library/Services/$wf.workflow" 2>/dev/null
-      done
-      for title in "Copy Path" "Copy Path (~)"; do
-        /usr/bin/defaults write pbs NSServicesStatus -dict-add "\"(null) - $title - runWorkflowAsService\"" \
-          '{ presentation_modes = { ContextMenu = 1; FinderPreview = 1; ServicesMenu = 1; TouchBar = 1; }; }'
-      done
-      /System/Library/CoreServices/pbs -update
-      true
-    SH
+    run "/bin/zsh",
+        args:           ["-c", <<~'SH'],
+          for title in "Copy Path" "Copy Path (~)"; do
+            /usr/bin/defaults write pbs NSServicesStatus -dict-add "\"(null) - $title - runWorkflowAsService\"" \
+              '{ presentation_modes = { ContextMenu = 1; FinderPreview = 1; ServicesMenu = 1; TouchBar = 1; }; }'
+          done
+          /System/Library/CoreServices/pbs -update
+          true
+        SH
+        writable_base:  :home,
+        writable_paths: ["Library/Preferences"]
   end
 
   uninstall_postflight_steps do
