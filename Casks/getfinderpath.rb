@@ -11,13 +11,12 @@ cask "getfinderpath" do
   service "CopyPathTilde.workflow"
 
   postflight do
-    ["CopyPath.workflow", "CopyPathTilde.workflow"].each do |wf|
-      path = "#{Dir.home}/Library/Services/#{wf}"
-      system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", path], must_succeed: false
-      title = Utils.popen_read("/usr/bin/plutil", "-extract", "NSServices.0.NSMenuItem.default", "raw",
-                               "#{path}/Contents/Info.plist").strip
+    { "CopyPath.workflow" => "パスをコピー", "CopyPathTilde.workflow" => "パスをコピー（~ 形式）" }.each do |wf, title|
+      system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{Dir.home}/Library/Services/#{wf}"],
+                                       must_succeed: false
       system_command "/usr/bin/defaults",
-                     args: ["write", "pbs", "NSServicesStatus", "-dict-add", "\"(null) - #{title} - runWorkflowAsService\"",
+                     args: ["write", "pbs", "NSServicesStatus", "-dict-add",
+                            "\"(null) - #{title} - runWorkflowAsService\"",
                             "{ presentation_modes = { ContextMenu = 1; FinderPreview = 1; ServicesMenu = 1; TouchBar = 1; }; }"]
     end
     system_command "/System/Library/CoreServices/pbs", args: ["-update"], must_succeed: false
