@@ -1,6 +1,6 @@
 cask "getfinderpath" do
-  version "0.2.0"
-  sha256 "bdd6a118abb1ddab2594cb43da8a64083abe44055004b7f8802f29d18021741b"
+  version "0.2.1"
+  sha256 "0d258d2775227bbea4ba97eb0cebeccabcc57e53c2b9f22966b8275b389ff3a4"
 
   url "https://github.com/tkykszk/getfinderpath/releases/download/v#{version}/getfinderpath-#{version}.zip"
   name "getfinderpath"
